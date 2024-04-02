@@ -23,3 +23,17 @@ Only when _all three_ fields are non-zero, is a `NoteEntry` considered occupied.
 A further check can be employed: we can check if the `startIndex` address is occupied within the `IndexTable`.
  * A simple range check can determine if it is valid.
  * If `nextIndex` is not the `lastIndex`, a `while` loop can determine if the chain ends properly.
+
+# Step 2
+
+Unlike the `NoteTable`, which can have all zeroes and still represent a valid initial state, the `IndexTable` requires non-zero values in a valid initial state.
+
+So the next step is to check the `IndexTable`. More specifically, we want to check each of the 128 `IndexUnit` values in the table. There is a checksum as well, but we can ignore it for now.
+
+An `IndexUnit` is simply a 16-bit integer representing the address of the `nextIndex` in a sequence (aka chain or linked-list). If an `IndexUnit` contains a value `5-127`, it is a direct link to another address in the `IndexTable`. There are two special values. A value of `1` represents the `lastIndex` in a sequence (end-point). A value of `3` represents empty (or free-to-use) space.
+
+A value of `0`, `2, and `4` is invalid. This is true for `128` and above. Any invalid `IndexUnit` will be individually marked as free space, i.e., changed to a `3`.
+
+Validating linked lists is a bit more involved.
+
+
