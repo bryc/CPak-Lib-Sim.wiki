@@ -30,10 +30,12 @@ Unlike the `NoteTable`, which can have all zeroes and still represent a valid in
 
 So the next step is to check the `IndexTable`. More specifically, we want to check each of the 128 `IndexUnit` values in the table. There is a checksum as well, but we can ignore it for now.
 
-An `IndexUnit` is simply a 16-bit integer representing the address of the `nextIndex` in a sequence (aka chain or linked-list). If an `IndexUnit` contains a value `5-127`, it is a direct link to another address in the `IndexTable`. There are two special values. A value of `1` represents the `lastIndex` in a sequence (end-point). A value of `3` represents empty (or free-to-use) space.
+An `IndexUnit` is simply a 16-bit integer representing the address of the `nextIndex` in a sequence (aka chain or linked-list). If an `IndexUnit` contains a value `5-127`, it is a direct link to another address in the `IndexTable`. Validating linked lists is a bit more involved, so we'll do that later. There are two special values. A value of `1` represents the `lastIndex` in a sequence (end-point). A value of `3` represents empty (or free-to-use) space. A value of `0`, `2`, and `4` is invalid. This is true for `128` and above. Any invalid `IndexUnit` will be individually marked as free space, i.e., changed to a `3`.
 
-A value of `0`, `2`, and `4` is invalid. This is true for `128` and above. Any invalid `IndexUnit` will be individually marked as free space, i.e., changed to a `3`.
+* The first `IndexUnit` is a special case, as it holds the checksum of all subsequent `IndexUnit` values. As mentioned earlier, we can skip this for now.
+* The next four `IndexUnit` values are **completely ignored**. They should be zero by default, but this is **not enforced**. In the wild, only two patterns of garbage data have ever been found here: `0013 803F 7540 0000` and `0003 0003 0003 0003`. The latter example may have come from emulator bugs that mistakenly wrote `3` here.
+  * In theory, we could explicitly sanitize these values to zero if they are not in fact zero. This would help fight against misinterpreting potential garbage data within structs.
+* The 5th `IndexUnit` and onward represent real indexes for save data.
 
-Validating linked lists is a bit more involved.
 
 
