@@ -32,7 +32,7 @@ So the next step is to check the `IndexTable`. More specifically, we want to che
 
 An `IndexUnit` is simply a 16-bit integer representing the address of the `nextIndex` in a sequence (aka chain or linked-list). If an `IndexUnit` contains a value `5-127`, it is a direct link to another address in the `IndexTable`. There are two special values. A value of `1` represents the `lastIndex` in a sequence (end-point). A value of `3` represents empty (or free-to-use) space.
 
-A value of `0`, `2, and `4` is invalid. This is true for `128` and above. Any invalid `IndexUnit` will be individually marked as free space, i.e., changed to a `3`.
+A value of `0`, `2`, and `4` is invalid. This is true for `128` and above. Any invalid `IndexUnit` will be individually marked as free space, i.e., changed to a `3`.
 
 Validating linked lists is a bit more involved.
 
