@@ -19,3 +19,7 @@ The `NoteTable` contains 16 `NoteEntry` structures. The most important fields ar
 If a given `NoteEntry` has a `startIndex` set to `0`, and both codes are also `0`, we can safely assume that it is **empty** (or free-to-use).
 
 Only when _all three_ fields are non-zero, is a `NoteEntry` considered occupied. And `startIndex` can only be within **5-127** to be considered valid.
+
+A further check can be employed: we can check if the `startIndex` address is occupied within the `IndexTable`.
+ * A simple range check can determine if it is valid.
+ * If `nextIndex` is not the `lastIndex`, a `while` loop can determine if the chain ends properly.
