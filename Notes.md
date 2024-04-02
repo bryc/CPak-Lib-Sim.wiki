@@ -13,3 +13,9 @@ And so, simply put, because of the context of the Controller Pak, we do not need
 We are going to ignore the ID checksums for now.
 
 The first thing we should do is actually attempt to **read the NoteTable**.
+
+The `NoteTable` contains 16 `NoteEntry` structures. The most important fields are the `startIndex`, the `gameCode` and the `publisherCode`.
+
+If a given `NoteEntry` has a `startIndex` set to `0`, and both codes are also `0`, we can safely assume that it is **empty** (or free-to-use).
+
+Only when _all three_ fields are non-zero, is a `NoteEntry` considered occupied. And `startIndex` can only be within **5-127** to be considered valid.
