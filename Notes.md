@@ -37,5 +37,11 @@ An `IndexUnit` is simply a 16-bit integer representing the address of the `nextI
   * In theory, we could explicitly sanitize these values to zero if they are not in fact zero. This would help fight against misinterpreting potential garbage data within structs.
 * The 5th `IndexUnit` and onward represent real indexes for save data.
 
+Note: The `IndexTable` checksum is actually redundant (really? crazy). If you corrupt it in both the primary and the backup, it simply repairs the checksum. Also, in almost all versions of libultra, only the LSB is written. This means the MSB can be non-zero and wont get caught as an error.
+
+
+# Step 3
+
+Without further ado, it's time for the linked-list verification code!
 
 
