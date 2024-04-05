@@ -86,3 +86,33 @@ for(int i = 5; i < 128; i++)
     if(!foundIndexes[i]) printf("%02X ", i);
 }
 ```
+
+So, at this point we found 3 things:
+
+* Number of chains based on **end values** found
+* Number of chains based on **start values** found
+* **Start value** - which allows us to navigate the chain
+
+The next step will be to navigate the chains, and in doing so, we will identify the members of each chain, and whether or not any invalid values occured (based on rules).
+
+But before that, we need to answer a question: **What about orphaned start values?**
+
+An orphan is a special case of a `startIndex`. A separate data structure called the `NoteTable` will actually **store the `startIndex` for all Notes on the C-Pak**. 
+
+Effectively, this means we don't need to do the above procedure to _obtain_ the startIndexes.
+
+Rather, this procedure is done to _verify_ the NoteTable's startIdexes. And it can identify 'orphans'. An orphan is a chain in the IndexTable without a corresponding Note file. In such a case, it is inaccessible, and has no associated metadata, and therefore should be deleted.
+
+# Step 4
+
+We should implement a list of NoteTable entry points into the IndexTable. From this we can verify startIndexes and be ready to erase any orphans.
+
+However, the most important part of this step will be to actually parse each chain.
+
+We will need ways to identify bad chains:
+
+* Chains that don't end. (Is it possible to encounter, if there's a 1:1 counts of firstIndexes to lastIndexes?)
+* Chains that loop.
+* Chains that connect to other chains.
+* etc
+
