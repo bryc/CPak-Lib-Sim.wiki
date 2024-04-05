@@ -44,4 +44,45 @@ Note: The `IndexTable` checksum is actually redundant (really? crazy). If you co
 
 Without further ado, it's time for the linked-list verification code!
 
+We will use the following randomly-generated `IndexTable` as an example to explain things:
 
+![image](https://github.com/bryc/CPak-Lib-Sim/assets/1408749/1b49e54c-6b1b-490f-8bc0-9c40af97666e)
+
+Linked lists are essentially connected sequences of numbers. A value of `5-127` in the table represents the _next node_ in the sequence. A value of `1` represents the _final node_ in a sequence. A value of `3` is merely unallocated space that can be used.
+
+**So how do we read this data?**
+
+We can quickly determine the expected number of chains by counting the occurrences of `1` in the table. This works because the **end value** is essential for linked lists to function, as it's the only way to determine the end of the sequence.
+
+![image](https://github.com/bryc/CPak-Lib-Sim/assets/1408749/24690a8b-da6f-4be1-9d83-51fb2a5cfe46)
+
+The coloring of the cells shows which chain each cell belongs to. This is just a visual aid, to show what the result of parsing the table would look like. There are five occurrences of `1`, and so there are five distinct colors to label each chain. The allocation of each cell would normally be incremental, but this `IndexTable` was randomly generated to better test our implementation.
+
+So, to recap: we can easily identify the `lastIndex` in a sequence, as its value is always `1`. But what about the `startIndex`? How do we get the full list of numbers?
+
+Going backwards is technically inefficient, as it would require a backtracking algorithm (finding the previous number requires searching for a reference to the current number). It would be more efficient if we could just use the `startIndex`, because each node contains a direct link to the next node in the sequence.
+
+Finding the start value is less obvious than finding the end value, but fortunately there's an efficient way to do it all in a single loop.
+
+We define an array called `foundIndexes`, give it a size of `128`, and initialize it to `0` (or `false`). The keys of this array correspond 1:1 to the keys of the `IndexTable`. The difference is that the value is merely a true/false value representing whether or not that particular index is a `startIndex`.
+
+We then loop over the IndexTable, and for every value found, we set its address in `foundIndexes` to `1`. We are in fact storing the inversion of what we want: `TRUE` here means it is not a startIndex, `FALSE` means it is. The idea is that any address that remains `0` will be a `startIndex`.
+
+We also must check if a value is `3`, because in this case, we want to set its _address_ to `1`. After this initial loop is finished, any value with a `0` will correctly identify a `startIndex`.
+
+We then need to use the `NOT` operator to identify them. Here's the C code for that:
+
+```c
+char foundIndexes[128] = {0}; // define array, init to zero
+for(int i = 5; i < 128; i++) // *2 in real
+{
+    char c = IndexTable[i]; // get our nextIndex
+    if(c == 3) c = i; // if 3 found, use its address
+    foundIndexes[c] = 1; // 'cross out' address
+}
+// print any indexes that weren't found - these are the startIndexes
+for(int i = 5; i < 128; i++)
+{
+    if(!foundIndexes[i]) printf("%02X ", i);
+}
+```
