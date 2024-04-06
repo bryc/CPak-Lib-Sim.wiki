@@ -136,6 +136,9 @@ If the startIndexes are consistent (and there are no orphans), we can assume tha
 
 This does not necessarily mean that every chain has a valid end, however if the number of lastIndexes is equal to the startIndexes - it is very likely that all startIndexes lead to an end value.
 
+There is one exception to this rule: The _Ouroboros state_ - basically, if the final value points to the first value, then no `startIndex` can be found.
+This means that there is no real 'entry point'.
+
 ## Algorithm Outline
 
 1. Isolate list of `startIndexes` from the `IndexTable`
@@ -162,3 +165,8 @@ So in essence, only two checks are needed. Whether the nextIndex is within `5-12
 
 **Further note**: It also makes sense to check whether duplicates exist across each chain. In fact, this may be most efficiently implemented by using bit flags!
 
+# Step 5
+
+List of errors to detect:
+
+* _Ouroboros state_ - The final value directly points to the start value; resulting in an anonymous orphan. The possibility of such a state violates the "No Leftovers" rule. The only hope is to use the 'master list', and/or investigate further using the emulator.
