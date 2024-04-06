@@ -116,3 +116,29 @@ We will need ways to identify bad chains:
 * Chains that connect to other chains.
 * etc
 
+### Orphan chains
+
+Orphan chains can only be found by referencing a 'master list' of startIndexes. That is to say, an orphaned chain is still a valid chain, with a valid `startIndex`. Only when we can verify the startIndexes with a separate list, can we determine if there are any orphans.
+
+### Count mismatch between startIndexes and lastIndexes
+
+A mismatch between the number of startIndexes and lastIndexes has the potential to be a good indicator of 'correctness'.
+
+There is a slight chance that a 'valid' example may be found that disproves this rule, however I struggle to find one.
+
+### `nextIndex` values cannot repeat.
+
+I believe it is _impossible_ for two nodes to have the same `nextIndex` value. Because it would imply convergence/collision of two paths into one.
+
+### The "No Leftovers" rule
+
+If the startIndexes are consistent (and there are no orphans), we can assume that every number that is used between 5-127 is part of a valid chain.
+
+This does not necessarily mean that every chain has a valid end, however if the number of lastIndexes is equal to the startIndexes - it is very likely that all startIndexes lead to an end value.
+
+## Algorithm Outline
+
+1. Isolate list of `startIndexes` from the `IndexTable`
+2. Confirm that the `NoteTabe`'s "master list" of `startIndexes` matches `IndexTable` results
+3. For any `startIndex` not within  the `NoteTable`, erase its sequence
+
