@@ -141,4 +141,24 @@ This does not necessarily mean that every chain has a valid end, however if the 
 1. Isolate list of `startIndexes` from the `IndexTable`
 2. Confirm that the `NoteTabe`'s "master list" of `startIndexes` matches `IndexTable` results
 3. For any `startIndex` not within  the `NoteTable`, erase its sequence
+4. Check every `startIndex` chain.
+
+
+## Finding problems in a chain
+
+It is clear that replacing a `1` with a `3` will cause an easily-detectable error, but it does not help us isolate the affected chain.
+
+For that, it appears that we actually need to iterate all chains and verify that the end-point was reached.
+
+I believe it is impossible for a chain to be longer than 123; there is simply nowhere else to go. The only option would be to attempt to set a `nextIndex` value of 128, instead of the end value of 1, and 128 is an invalid value that will throw an error. But more importantly, this means that we don't need to bother checking the loop counter, and in fact we technically could just use a `while(true)` loop, because the longest path is 123 values long, and it's basically impossible to exceed it due to the fact that finding a 128 will cause an error.
+
+Our goal is to terminate the `while` loop at the earliest signs of a problem. A very likely error would be if we encounter a `0x03` in a sequence, as it is logically impossible for a 3 (free space) to be in a sequence. A value of 0, 2 and 4 also indicate an immediate error. Only values 5-127, inclusive are acceptable `nextIndex` values.
+
+Another thing we cannot have are duplicates. For example, given the sequence `5, 6, 7, 8, 9, 6, 11, 12, 1`, a duplicate of 6 causes an infinite loop if we start at 5. a 9 points to a 6 which brings us back to a value we already encountered.
+
+In fact this particular error would also create an orphan as well. Nothing is pointing to address 10 (which says to go to 11), and as such, becomes a new 'start value' for a chain. This is where the 'master list' comes in to invalidate this orphan and eliminate it.
+
+So in essence, only two checks are needed. Whether the nextIndex is within `5-127`, and whether the `nextIndex` was already seen.
+
+**Further note**: It also makes sense to check whether duplicates exist across each chain. In fact, this may be most efficiently implemented by using bit flags!
 
