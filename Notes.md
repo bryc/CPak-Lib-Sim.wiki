@@ -170,5 +170,6 @@ So in essence, only two checks are needed. Whether the nextIndex is within `5-12
 List of errors to detect:
 
 * **Anonymous loop (Ouroboros)** - The final value directly points to the start value; resulting in an anonymous orphan. The possibility of such a state violates the "No Leftovers" rule. The only hope is to use the 'master list', and/or investigate further using the emulator.
+* **Anonymous loop + orphan** - Similar to the Ouroboros, except an orphan is created.
 * Orphanless loop - The final value points to a previous value in the sequence other than the start value. This creates an infinite loop that does not create an orphan.
 * Orphan loop - A value other than the final value points to a previous value in the sequence. This creates an infinite loop which creates an orphan chain. The orphan chain must additionally be erased because it does not exist in the NoteTable.
