@@ -1,0 +1,7 @@
+# C-Pak Assumptions
+
+Unlike the [MPKEdit](https://github.com/bryc/mpkedit) web app, which does not compromise on verbose file detection, a Controller Pak library running on N64 hardware does not need the same verbosity - we can afford to be more trusting in the data (trust but verify). This is because we know the C-Pak data should have a file system, and there is only one possible structure for that file system. The file system is either fully valid or may have some amount of discrepancies, and it is in our best interest to salvage as much valid data as possible, while repairing any data errors.
+
+The reason MPKEdit cannot afford that same leniency is because any file can be loaded into the app, and it must be able to differentiate between multiple supported file formats. Certain data errors that should be recoverable can drastically interfere with file detection heuristics. And lowering the strictness of the detection will also lower the confidence interval.
+
+In any case, this is just to say that uncompromising file system operations are relevant in [libdragon](https://github.com/DragonMinded/libdragon), but not in-scope for MPKEdit (at least in any elegant manner currently). Moving on.
