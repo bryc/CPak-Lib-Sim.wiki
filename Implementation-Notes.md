@@ -15,3 +15,7 @@ The `startIndex` is a pointer into the `IndexTable`, to obtain a 'chain' (aka se
 The list of `startIndexes` obtained from the `NoteTable` should be cross-referenced with an independent list of `startIndexes` obtained from the `IndexTable`. This in theory can help allow us to identify any isolated chains.
 
 Furthermore, empty note slots are identified by a `gameCode` and `publisherCode` of `0`, as well as a `startIndex` of `0`. That is to say, a Note is only valid when these variables are non-zero. A `startIndex` must be in the range of `5-127`.
+
+# Step 2
+
+When we have the `startIndexes` of the NoteTable, we also want the `startIndexes` of the IndexTable. Only the `startIndexes` that are found in both lists can be considered reliable.
