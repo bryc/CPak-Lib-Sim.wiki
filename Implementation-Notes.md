@@ -1,10 +1,24 @@
 # C-Pak Assumptions
 
+[MPKEdit](https://github.com/bryc/mpkedit) allows the user to arbitrarily load files, and supports multiple formats. So we needed a way to detect supported files, while rejecting the rest. A Controller Pak has only one valid data format, and the concept of "rejecting unsupported files" is irrelevant.
+
+Because of this design, MPKEdit cannot repair C-Pak data to the same extent as real N64 code could, because major data errors that can be recovered from on a real N64, would prevent sufficient detection in MPKEdit.
+
+This topic is about simulating a real N64 environment. We are presupposing that our data can only ever be a Controller Pak, and as such, we are much more lenient on "detection", instead, our focus is to verify and preserve any valid data, while correcting any data errors that would impede the proper function of the filesystem. This includes deleting any data that is corrupt and cannot be repaired automatically.
+
+In some cases a corruption may be only repairable through manual inspection of the data, but this requires much dedication on the user's part. The only thing a C-Pak library can for them is to warn them before performing the operation. But it is simply not possible to continue to use a C-Pak without first removing the corrupt data. So it's simply best to recommend backing up any important C-Pak data using a flashcart or an adaptor.
+
+In any case, I'm going to walk through the procedure of reading and repairing a C-Pak in detail. The logic/algorithm used is original and fully "clean room", as I never used any actual libultra code.
+
+<!--
+
 In short, we can afford to directly act out any necessary repairs on the data without having to first verify that the data is what it claims to be - _it can only be a C-Pak filesystem_.
 
 Unlike the [MPKEdit](https://github.com/bryc/mpkedit) web app, which uses stricter file detection, a Controller Pak library running on N64 hardware does not need the same verbosity - we can afford to be more trusting in the data (trust but verify). This is because we know the C-Pak data should have a filesystem, and there is only one possible structure for that filesystem. The filesystem is either fully valid or may have some amount of discrepancies, and it is in our best interest to salvage as much valid data as possible, while repairing any data errors.
 
 The reason MPKEdit cannot afford that same leniency is because any file can be loaded into the app, and it must be able to differentiate between multiple supported file formats. Certain data errors that _should_ be recoverable can drastically interfere with file detection heuristics (unfortunately the C-Pak filesystem wasn't designed as rigidly as possible). And lowering the strictness of the detection will also lower the confidence of the detection. In any case, this is just to say that uncompromising filesystem operations are relevant in [libdragon](https://github.com/DragonMinded/libdragon), but are not problematic for MPKEdit. Moving on.
+
+-->
 
 # Step 1
 
