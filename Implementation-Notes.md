@@ -1,14 +1,14 @@
-# C-Pak Assumptions
+# Introduction
 
-[MPKEdit](https://github.com/bryc/mpkedit) allows the user to arbitrarily load files, and supports multiple formats. So we needed a way to detect supported files, while rejecting the rest. A Controller Pak has only one valid data format, and the concept of "rejecting unsupported files" is irrelevant.
+[MPKEdit](https://github.com/bryc/mpkedit), a web app which can read and modify C-Pak files, allows the user to arbitrarily load files, and must filter between multiple formats. So we needed a way to detect supported files, while rejecting the rest. In contrast to this, a Controller Pak has only one valid data format, and so the concept of "rejecting unsupported files" is irrelevant. Even a completely unrecognizable Controller Pak filled with zeroes or random data should intentionally be turned into an empty, valid C-Pak filesystem. And obviously the web app can't be expected to load a .PDF and have it truncated and reformatted to an empty C-Pak...
 
-Because of this design, MPKEdit cannot repair C-Pak data to the same extent as real N64 code could, because major data errors that can be recovered from on a real N64, would prevent sufficient detection in MPKEdit.
+Ultimately, because of this design, MPKEdit cannot repair C-Pak data to the same extent as real N64 code could, because major data errors that may still have recoverable data on a real N64, could prevent sufficient detection in MPKEdit. There may still be ways to strike a balance, but that's a later topic.
 
 This topic is about simulating a real N64 environment. We are presupposing that our data can only ever be a Controller Pak, and as such, we are much more lenient on "detection", instead, our focus is to verify and preserve any valid data, while correcting any data errors that would impede the proper function of the filesystem. This includes deleting any data that is corrupt and cannot be repaired automatically.
 
-In some cases a corruption may be only repairable through manual inspection of the data, but this requires much dedication on the user's part. The only thing a C-Pak library can for them is to warn them before performing the operation. But it is simply not possible to continue to use a C-Pak without first removing the corrupt data. So it's simply best to recommend backing up any important C-Pak data using a flashcart or an adaptor.
-
 In any case, I'm going to walk through the procedure of reading and repairing a C-Pak in detail. The logic/algorithm used is original and fully "clean room", as I never used any actual libultra code.
+
+Side note: In some cases a corruption may be repairable _only_ through manual inspection of the data, but this requires much dedication on the user's part. The only thing a C-Pak library can for them is to warn them before performing the operation that will erase the corrupt data. But it is simply not possible to continue to use a C-Pak without first removing the corrupt data. So it's simply best to recommend backing up any important C-Pak data using a flashcart or an adaptor.
 
 <!--
 
