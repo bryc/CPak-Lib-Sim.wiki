@@ -23,3 +23,15 @@ The first thing we will want to know is _if the backup differs from the primary_
 The next thing we want to know, is how to _best implement the backup_.  If we change one byte and cause a chain-overlap, normally it would force us to invalidate two save files.
 
 However if we recognize that this particular byte is different in the backup, we may be able to directly substitute this value, and perform a "JIT repair".
+
+## So what do we do about overlap conflicts?
+
+So, lets first define what an overlap conflict is.
+
+Essentially, this problem occurs when both the Primary and Backup `IndexTable` contain valid chains, with links that occupy the same space, but aren't identical.
+
+The simplest example would be a C-Pak that contains just one save file. The starting index would have to be the same in both cases, but the path taken, and the length of the chain itself, can differ.
+
+Both chains will be found to be valid, but it's not possible to know which of the valid chains is the correct one without the user trying both, which is not practical.
+
+This is a very rare situation. It's far more likely that a corruption will cause an error, which we can handle. But it helps to know what to do in this scenerio.
