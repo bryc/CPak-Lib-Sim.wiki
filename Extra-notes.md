@@ -35,3 +35,7 @@ The simplest example would be a C-Pak that contains just one save file. The star
 Both chains will be found to be valid, but it's not possible to know which of the valid chains is the correct one without the user trying both, which is not practical.
 
 This is a very rare situation. It's far more likely that a corruption will cause an error, which we can handle. But it helps to know what to do in this scenerio.
+
+## The startIndex diff impossibility rule
+
+The iTable's start indexes must agree with the `NoteTable`'s start indexes. Therefore, it is impossible for a startIndex itself to be valid while overlapping the sequence of another valid sequence. Unless that startIndex also exists as a unique startIndex in the NoteTable. The existence of a false startIndex in both the NoteTable and _only one_ of the IndexTables is quite unlikely. 
