@@ -14,4 +14,12 @@ In essence, they missed an opportunity to use a "complementary" (aka logical `OR
 
 ## Potential issues.
 
-One of the potential problems with this approach is the concern of overlapping valid files. In practice, it may be very unlikely, but it should be analyzed.
+One of the potential problems with this approach is the concern of overlapping valid files. In practice, it may be very unlikely, but it should be noted.
+
+# Algorithm
+
+The first thing we will want to know is _if the backup differs from the primary_. We can do this on a global scale or a per-index scale.
+
+The next thing we want to know, is how to _best implement the backup_.  If we change one byte and cause a chain-overlap, normally it would force us to invalidate two save files.
+
+However if we recognize that this particular byte is different in the backup, we may be able to directly substitute this value, and perform a "JIT repair".
