@@ -10,6 +10,8 @@ The result is quite good. Though I've yet to fully test it.
 
 The drawback is that we don't get the assurance that a `startIndex` is correct from the `indexTable`. We just have to go ahead and read the chain.
 
+Update: Yeah, it fails my duplicate index test. But maybe I got a solution.
+
 ```c
 // C-Pak SRAM is 32 KiB
 uint8_t SRAM[32768] = {0};
