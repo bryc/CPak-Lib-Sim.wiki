@@ -10,8 +10,6 @@ The result is quite good. Though I've yet to fully test it.
 
 The drawback is that we don't get the assurance that a `startIndex` is correct from the `indexTable`. We just have to go ahead and read the chain.
 
-Update: Yeah, it fails my duplicate index test. But maybe I got a solution.
-
 ```c
 // C-Pak SRAM is 32 KiB
 uint8_t SRAM[32768] = {0};
@@ -118,3 +116,7 @@ uint8_t check() {
     if(SRAM[0x101]) SRAM[0x101] = 0x00;
 }
 ```
+
+Update: Yeah, just what I was worried about. It fails the _Converging Dupe_ test. I then fixed it by checking for dupe flags. And... then it broke my original interleaving test.
+
+The solution seems to be that I need to erase orphan chains _before_ I get the dupelist.
