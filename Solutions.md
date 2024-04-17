@@ -120,3 +120,27 @@ uint8_t check() {
 Update: Yeah, just what I was worried about. It fails the _Converging Dupe_ test. I then fixed it by checking for dupe flags. And... then it broke my original interleaving test.
 
 The solution seems to be that I need to erase orphan chains _before_ I get the dupelist.
+
+# Two-pass system
+
+Okay. Out of desperation, I attempted to do a two-pass system.
+
+The problem was, doing a blind scan of an IndexTable for dupes can cause conflicts from garbage data. Obviously there's not supposed to be garbage data there, but it's kind of important to be as resilient as possible.
+
+Basically, a blind scan has no idea what parts are valid or not. My previous method was to extract si values from the IndexTable as well as mark dupes, but ultimately, we only want to pay attention to si values that match with the NoteTable itself. Because garbage data can EASILY show up as 'orphan si values'. As such it's important to provide direction from the NoteTable.
+
+But I seem to run into an inevitable 'chicken or the egg' problem here. We need to know which indexes are dupes, but we can't do it in real-time without using a convoluted backtracking system.
+
+The solution I'm now playing with is a two-pass, NoteTable-focused approach.
+
+Basically, in the first pass, we traverse the si values listed in the NoteTable, and track them for duplicates. Each value should not repeat. We employ the typical error handling - range check, size check, end check, to find the earliest loop exit.
+
+At this point, we aren't doing any validity checks. We're just logging all the valid indexes found until the end is reached or an invalid value is reached. We can't do much in this particular loop because all this is to collect info on which values are dupes or not.
+
+Then in the second pass, that's when we actually do the "first check primary, if that fails, check backup" system. Armed with the list of dupes, we can immediately find a dupe error and cut to the backup, which will likely have the correct data.
+
+And this scheme also works on the other garbage data test. The reason it works is because we're only tracking duplicates within the domain of the NoteTable.
+
+The NoteTable is truly paramount. Even if an enticing entry exists in the IndexTable, if it lacks a clear NoteTable companion, the data is as good as gone. And even when a NoteTable si doesn't have a corresponding IndexTable si, it still makes sense to attempt to check its validity. Since garbage data or corruption can potentially 'hide' an IndexTable si. And because our goal is to erase useless orphan data in an IndexTable, literally the best way to filter it out is to utilize the NoteTable to mask what is valid, then nuclear bomb the rest. This is because orphan chains and inaccessible chains can be a pain to deal with.
+
+Anyway, this shit still needs to be tested fully.
